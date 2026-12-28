@@ -1,0 +1,8 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Compose dibuja toda la interfaz; este tema solo define la ventana base (sin ActionBar, fondo oscuro) -->
+    <style name="Theme.NexosOS" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nexos_negro_profundo</item>
+        <item name="android:statusBarColor">@color/nexos_negro_profundo</item>
+        <item name="android:navigationBarColor">@color/nexos_negro_profundo</item>
+    </style>
+</resources>

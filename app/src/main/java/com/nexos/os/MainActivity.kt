@@ -1,0 +1,115 @@
+package com.nexos.os
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.nexos.os.ui.control.ControlCenterScreen
+import com.nexos.os.ui.home.HomeScreen
+import com.nexos.os.ui.optimizer.OptimizerScreen
+import com.nexos.os.ui.theme.NexosOSTheme
+import com.nexos.os.util.AppListProvider
+
+private sealed class NexosDestino(val ruta: String, val etiqueta: String) {
+    data object Inicio : NexosDestino("inicio", "Inicio")
+    data object Centro : NexosDestino("centro", "Centro")
+    data object Optimizador : NexosDestino("optimizador", "Optimizador")
+}
+
+class MainActivity : ComponentActivity() {
+
+    private val pedirPermisoCamara = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { /* si lo rechaza, la linterna del Centro simplemente no hace nada al tocarla */ }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        // NEXOS OS es un launcher: el botón "atrás" no debe cerrar la app, solo mandarla
+        // a segundo plano (igual que cualquier escritorio de Android).
+        onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            pedirPermisoCamara.launch(Manifest.permission.CAMERA)
+        }
+
+        setContent {
+            NexosOSTheme {
+                NexosApp()
+            }
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+private fun NexosApp() {
+    val navController = rememberNavController()
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            val backStackEntry by navController.currentBackStackEntryAsState()
+            val rutaActual = backStackEntry?.destination
+
+            NavigationBar {
+                listOf(
+                    Triple(NexosDestino.Inicio, Icons.Filled.Home, "Inicio"),
+                    Triple(NexosDestino.Centro, Icons.Filled.Bolt, "Centro"),
+                    Triple(NexosDestino.Optimizador, Icons.Filled.Speed, "Optimizador"),
+                ).forEach { (destino, icono, etiqueta) ->
+                    NavigationBarItem(
+                        selected = rutaActual?.hierarchy?.any { it.route == destino.ruta } == true,
+                        onClick = {
+                            navController.navigate(destino.ruta) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = { Icon(icono, contentDescription = etiqueta) },
+                        label = { Text(etiqueta) },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = NexosDestino.Inicio.ruta,
+            modifier = Modifier.padding(padding),
+        ) {
+            composable(NexosDestino.Inicio.ruta) {
+                HomeScreen(onOpenApp = { paquete -> AppListProvider.launch(context, paquete) })
+            }
+            composable(NexosDestino.Centro.ruta) { ControlCenterScreen() }
+            composable(NexosDestino.Optimizador.ruta) { OptimizerScreen() }
+        }
+    }
+}

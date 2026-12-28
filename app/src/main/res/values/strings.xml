@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">NEXOS OS</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_control">Centro</string>
+    <string name="nav_optimizer">Optimizador</string>
+    <string name="optimizer_title">Optimizador</string>
+    <string name="optimizer_ram">Memoria RAM</string>
+    <string name="optimizer_storage">Almacenamiento</string>
+    <string name="optimizer_battery">Batería</string>
+    <string name="optimizer_action">Optimizar ahora</string>
+    <string name="optimizer_disclaimer">Le pide a Android que libere procesos en segundo plano de otras apps. Android ya gestiona la memoria automáticamente, así que la ganancia real puede ser pequeña: NEXOS OS no promete un aumento artificial de rendimiento.</string>
+    <string name="control_flashlight">Linterna</string>
+    <string name="control_brightness">Brillo</string>
+    <string name="control_wifi">Wi-Fi</string>
+    <string name="control_bluetooth">Bluetooth</string>
+    <string name="control_location">Ubicación</string>
+    <string name="control_disclaimer">Wi-Fi, Bluetooth y Ubicación abren el ajuste real del sistema: desde Android 10, una app normal (sin ser el launcher del sistema ni tener root) ya no puede encenderlos o apagarlos directamente por sí misma.</string>
+</resources>
