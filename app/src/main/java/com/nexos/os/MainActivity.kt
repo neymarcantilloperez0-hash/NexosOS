@@ -9,17 +9,21 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -28,6 +32,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nexos.os.ui.control.ControlCenterScreen
 import com.nexos.os.ui.home.HomeScreen
+import com.nexos.os.ui.intro.IntroScreen
 import com.nexos.os.ui.optimizer.OptimizerScreen
 import com.nexos.os.ui.theme.NexosOSTheme
 import com.nexos.os.util.AppListProvider
@@ -38,6 +43,12 @@ private sealed class NexosDestino(val ruta: String, val etiqueta: String) {
     data object Optimizador : NexosDestino("optimizador", "Optimizador")
 }
 
+private data class NexosTab(
+    val destino: NexosDestino,
+    val etiqueta: String,
+    val icono: @Composable () -> Unit,
+)
+
 class MainActivity : ComponentActivity() {
 
     private val pedirPermisoCamara = registerForActivityResult(
@@ -45,6 +56,9 @@ class MainActivity : ComponentActivity() {
     ) { /* si lo rechaza, la linterna del Centro simplemente no hace nada al tocarla */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Splash del sistema: tapa el instante entre tocar el ícono y que Compose dibuje
+        // algo. Tiene que llamarse ANTES de super.onCreate (así lo pide androidx).
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
         // NEXOS OS es un launcher: el botón "atrás" no debe cerrar la app, solo mandarla
@@ -59,7 +73,12 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             NexosOSTheme {
-                NexosApp()
+                var mostrandoIntro by remember { mutableStateOf(true) }
+                if (mostrandoIntro) {
+                    IntroScreen(onFinished = { mostrandoIntro = false })
+                } else {
+                    NexosApp()
+                }
             }
         }
     }
@@ -76,16 +95,24 @@ private fun NexosApp() {
             val backStackEntry by navController.currentBackStackEntryAsState()
             val rutaActual = backStackEntry?.destination
 
+            val tabs = listOf(
+                NexosTab(NexosDestino.Inicio, "Inicio") {
+                    Icon(Icons.Filled.Home, contentDescription = "Inicio")
+                },
+                NexosTab(NexosDestino.Centro, "Centro") {
+                    Icon(painterResource(R.drawable.ic_bolt), contentDescription = "Centro")
+                },
+                NexosTab(NexosDestino.Optimizador, "Optimizador") {
+                    Icon(painterResource(R.drawable.ic_speed), contentDescription = "Optimizador")
+                },
+            )
+
             NavigationBar {
-                listOf(
-                    Triple(NexosDestino.Inicio, Icons.Filled.Home, "Inicio"),
-                    Triple(NexosDestino.Centro, Icons.Filled.Bolt, "Centro"),
-                    Triple(NexosDestino.Optimizador, Icons.Filled.Speed, "Optimizador"),
-                ).forEach { (destino, icono, etiqueta) ->
+                tabs.forEach { tab ->
                     NavigationBarItem(
-                        selected = rutaActual?.hierarchy?.any { it.route == destino.ruta } == true,
+                        selected = rutaActual?.hierarchy?.any { it.route == tab.destino.ruta } == true,
                         onClick = {
-                            navController.navigate(destino.ruta) {
+                            navController.navigate(tab.destino.ruta) {
                                 popUpTo(navController.graph.findStartDestination().id) {
                                     saveState = true
                                 }
@@ -93,8 +120,8 @@ private fun NexosApp() {
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(icono, contentDescription = etiqueta) },
-                        label = { Text(etiqueta) },
+                        icon = tab.icono,
+                        label = { Text(tab.etiqueta) },
                     )
                 }
             }

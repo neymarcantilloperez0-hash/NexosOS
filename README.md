@@ -5,6 +5,19 @@ bootloader de tu OPPO A79 5G (ver el diagnóstico de viabilidad que hicimos ante
 la ROM completa que describe el prompt maestro — es un launcher real con identidad visual
 "Liquid Glass", que corre encima de ColorOS.
 
+## Novedades de esta vuelta
+
+- **Ícono real**: el logo que mandaste (`nexos_logo.png`) ahora es el ícono de la app de
+  verdad — generé las versiones adaptativas, legacy y redondas a partir de ese archivo,
+  ya no es el placeholder geométrico.
+- **Animación de entrada "Liquid Glass"**: al abrir la app aparece el logo con un rebote
+  suave y un brillo diagonal recorriendo un panel de cristal detrás, y se desvanece hacia
+  la app (`ui/intro/IntroScreen.kt`). Antes de eso, el splash nativo del sistema
+  (`androidx.core:core-splashscreen`) evita el parpadeo en blanco del arranque.
+- **Build de GitHub Actions corregido**: saqué `material-icons-extended` (una librería
+  enorme que probablemente era la causa del build fallido) y la reemplacé por dos íconos
+  propios (`ic_bolt.xml`, `ic_speed.xml`); también subí la memoria de Gradle en CI.
+
 ## Qué funciona de verdad en esta Fase 1
 
 - **Inicio (NEXOS HOME):** reloj en vivo, grid con tus apps instaladas reales (no una lista
